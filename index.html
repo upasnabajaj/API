@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="HUE STORY — An emotion-driven colour palette generator that translates personal memories, feelings and experiences into meaningful colour palettes.">
+  <title>HUE STORY — Every feeling has a colour</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Hue Story</span>
+      </div>
+      <p class="brand-tag">A study in feeling &amp; colour</p>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-heading">
+        <p class="eyebrow">The colour of memory</p>
+        <h1 id="hero-heading" class="hero-title">
+          <span class="hero-line">Every feeling</span>
+          <span class="hero-line hero-line--italic">has a colour.</span>
+        </h1>
+        <p class="hero-lead">
+          Some moments refuse to be described in words alone. 
+          Tell us a memory, a mood, or a fleeting sensation&mdash;and 
+          we&rsquo;ll translate it into a palette you can keep.
+        </p>
+      </section>
+
+      <section class="composer" aria-labelledby="composer-label">
+        <div class="composer-inner">
+          <label id="composer-label" class="composer-label" for="memory-input">
+            <span class="label-number">01</span>
+            <span class="label-text">Describe a memory or feeling</span>
+          </label>
+          <div class="input-wrap">
+            <textarea 
+              id="memory-input" 
+              class="memory-input" 
+              rows="3" 
+              maxlength="280"
+              placeholder="The quiet warmth of my grandmother's kitchen on a Sunday morning, sunlight on the tiled floor..."
+              spellcheck="false"
+            ></textarea>
+            <div class="input-meta">
+              <span class="input-hint">A sentence or two is enough.</span>
+              <span class="char-count"><span id="char-current">0</span> / 280</span>
+            </div>
+          </div>
+          <div class="composer-actions">
+            <button id="translate-btn" class="btn-primary" type="button">
+              <span class="btn-text">Translate into colours</span>
+              <span class="btn-arrow" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </span>
+            </button>
+            <p class="sample-note" id="sample-note">
+              <span class="sample-dot" aria-hidden="true"></span>
+              Showing sample palettes for demonstration
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider" aria-hidden="true">
+        <span class="divider-line"></span>
+        <span class="divider-glyph">&#10022;</span>
+        <span class="divider-line"></span>
+      </div>
+
+      <section class="result" id="result" aria-labelledby="palette-title" aria-live="polite">
+        <div class="result-header">
+          <div class="result-header-left">
+            <p class="eyebrow">
+              <span class="label-number">02</span>
+              <span>Your palette</span>
+            </p>
+            <h2 id="palette-title" class="palette-title">Sunday Kitchen</h2>
+            <p class="palette-mood" id="palette-mood">Nostalgia, warmth, and the comfort of being known</p>
+          </div>
+          <div class="result-header-right">
+            <p class="palette-meta" id="palette-meta">
+              <span class="meta-label">Inspired by</span>
+              <span class="meta-value" id="palette-source">"The quiet warmth of my grandmother's kitchen..."</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="swatches" id="swatches">
+          <!-- Swatches rendered by JS -->
+        </div>
+
+        <div class="story-block">
+          <div class="story-aside">
+            <p class="story-label">The story</p>
+            <div class="story-rule" aria-hidden="true"></div>
+          </div>
+          <div class="story-content">
+            <p class="story-text" id="story-text">
+              This palette holds the hush of a slow morning&mdash;the kind that smells of butter and tea leaves. 
+              Creamy tile and worn wood gather around a gentle, sunlit gold, while a whisper of dried herbs 
+              and faded linen remembers hands that have cooked the same meal a hundred times with love.
+            </p>
+            <p class="story-signature">
+              <span class="signature-line" aria-hidden="true"></span>
+              <span class="signature-text">Composed by Hue Story</span>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-left">
+        <span class="footer-brand">Hue Story</span>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <span class="footer-note">Made for the feelings that linger.</span>
+      </p>
+      <p class="footer-right">&copy; 2026</p>
+    </footer>
+  </div>
+
+  <div class="copy-toast" id="copy-toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toast-message">Copied to clipboard</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
