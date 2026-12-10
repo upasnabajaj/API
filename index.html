@@ -7,43 +7,78 @@
   <title>HUE STORY — Every feeling has a colour</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="page">
+    <!-- decorative background shapes -->
+    <div class="bg-shape bg-shape--ring" aria-hidden="true"></div>
+    <div class="bg-shape bg-shape--pill" aria-hidden="true"></div>
+
     <header class="site-header">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-mark" aria-hidden="true">
+          <span class="brand-mark-dot"></span>
+          <span class="brand-mark-dot"></span>
+          <span class="brand-mark-dot"></span>
+        </span>
         <span class="brand-name">Hue Story</span>
       </div>
-      <p class="brand-tag">A study in feeling &amp; colour</p>
+      <div class="header-right">
+        <p class="brand-tag">A colour studio for feelings</p>
+        <span class="header-badge" aria-hidden="true">Est. 2026</span>
+      </div>
     </header>
 
     <main>
       <section class="hero" aria-labelledby="hero-heading">
         <div class="hero-layout">
           <div class="hero-copy">
-            <p class="eyebrow">The colour of memory</p>
-            <h1 id="hero-heading" class="hero-title">
-              <span class="hero-line">Every feeling</span>
-              <span class="hero-line hero-line--italic">has a colour.</span>
-            </h1>
-            <p class="hero-lead">
-              Some moments refuse to be described in words alone. 
-              Tell us a memory, a mood, or a fleeting sensation&mdash;and 
-              we&rsquo;ll translate it into a palette you can keep.
+            <p class="eyebrow">
+              <span class="eyebrow-line" aria-hidden="true"></span>
+              <span class="eyebrow-text">The colour of memory</span>
             </p>
+
+            <h1 id="hero-heading" class="hero-title">
+              <span class="hero-line hero-line--top">
+                <span class="word">EVERY</span>
+                <span class="word word--outline">FEELING</span>
+              </span>
+              <span class="hero-line hero-line--bottom">
+                <span class="word word--solid">HAS A</span>
+                <span class="word word--tilt">COLOUR<span class="word-dot">.</span></span>
+              </span>
+            </h1>
+
+            <div class="hero-subrow">
+              <p class="hero-lead">
+                Some moments refuse to be described in words alone. 
+                Drop a memory, a mood, or a fleeting sensation&mdash;we&rsquo;ll mix it into a palette you can keep.
+              </p>
+              <div class="hero-sticker" aria-hidden="true">
+                <span class="sticker-star">✶</span>
+                <span class="sticker-text">FEEL IT<br>SEE IT</span>
+              </div>
+            </div>
           </div>
+
           <div class="hero-composition" aria-hidden="true">
             <div class="composition-frame">
+              <div class="composition-label">
+                <span class="composition-label-dot"></span>
+                <span>Live palette preview</span>
+              </div>
               <div class="composition-canvas" id="composition-canvas">
                 <span class="comp-swatch comp-swatch--1" id="comp-1"></span>
                 <span class="comp-swatch comp-swatch--2" id="comp-2"></span>
                 <span class="comp-swatch comp-swatch--3" id="comp-3"></span>
                 <span class="comp-swatch comp-swatch--4" id="comp-4"></span>
                 <span class="comp-swatch comp-swatch--5" id="comp-5"></span>
-                <span class="comp-grain"></span>
+                <div class="comp-sticker">
+                  <span>YOUR</span>
+                  <span>STORY</span>
+                </div>
               </div>
               <p class="composition-caption">
                 <span class="composition-caption-line"></span>
@@ -56,31 +91,38 @@
 
       <section class="composer" aria-labelledby="composer-label">
         <div class="composer-inner">
-          <label id="composer-label" class="composer-label" for="memory-input">
-            <span class="label-number">01</span>
-            <span class="label-text">Describe a memory or feeling</span>
-          </label>
-          <div class="input-wrap">
-            <textarea 
-              id="memory-input" 
-              class="memory-input" 
-              rows="3" 
-              maxlength="280"
-              placeholder="The quiet warmth of my grandmother's kitchen on a Sunday morning, sunlight on the tiled floor..."
-              spellcheck="false"
-            ></textarea>
-            <div class="input-meta">
-              <span class="input-hint">A sentence or two is enough.</span>
-              <span class="char-count"><span id="char-current">0</span> / 280</span>
+          <div class="composer-top">
+            <label id="composer-label" class="composer-label" for="memory-input">
+              <span class="label-number">01 /</span>
+              <span class="label-text">Tell us the feeling</span>
+            </label>
+            <p class="composer-aside">Be specific. Be messy. Be honest.</p>
+          </div>
+
+          <div class="input-shell">
+            <div class="input-wrap">
+              <textarea 
+                id="memory-input" 
+                class="memory-input" 
+                rows="3" 
+                maxlength="280"
+                placeholder="Like: the sticky-sweet chaos of a summer fair at golden hour..."
+                spellcheck="false"
+              ></textarea>
+              <div class="input-meta">
+                <span class="input-hint">A sentence or two is enough.</span>
+                <span class="char-count"><span id="char-current">0</span> / 280</span>
+              </div>
             </div>
           </div>
+
           <div class="composer-actions">
             <button id="translate-btn" class="btn-primary" type="button">
               <span class="btn-text">Translate into colours</span>
               <span class="btn-arrow" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12"></line>
-                  <polyline points="12 5 19 12 12 19"></polyline>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter">
+                  <line x1="4" y1="12" x2="19" y2="12"></line>
+                  <polyline points="13 6 19 12 13 18"></polyline>
                 </svg>
               </span>
             </button>
@@ -94,7 +136,7 @@
 
       <div class="divider" aria-hidden="true">
         <span class="divider-line"></span>
-        <span class="divider-glyph">&#10022;</span>
+        <span class="divider-star">✶</span>
         <span class="divider-line"></span>
       </div>
 
@@ -104,8 +146,9 @@
         <div class="result-header">
           <div class="result-header-left">
             <p class="eyebrow">
-              <span class="label-number">02</span>
-              <span>Your palette</span>
+              <span class="eyebrow-line" aria-hidden="true"></span>
+              <span class="label-number">02 /</span>
+              <span class="eyebrow-text">Your palette</span>
             </p>
             <h2 id="palette-title" class="palette-title">Sunday Kitchen</h2>
             <p class="palette-mood" id="palette-mood">Nostalgia, warmth, and the comfort of being known</p>
@@ -118,8 +161,14 @@
           </div>
         </div>
 
-        <div class="swatches" id="swatches">
-          <!-- Swatches rendered by JS -->
+        <div class="palette-stage">
+          <div class="palette-stage-top">
+            <span class="stage-tag">The mix</span>
+            <span class="stage-hint">Tap a colour to copy its hex</span>
+          </div>
+          <div class="swatches" id="swatches">
+            <!-- Swatches rendered by JS -->
+          </div>
         </div>
 
         <div class="story-block">
@@ -129,9 +178,7 @@
           </div>
           <div class="story-content">
             <p class="story-text" id="story-text">
-              This palette holds the hush of a slow morning&mdash;the kind that smells of butter and tea leaves. 
-              Creamy tile and worn wood gather around a gentle, sunlit gold, while a whisper of dried herbs 
-              and faded linen remembers hands that have cooked the same meal a hundred times with love.
+              This palette holds the hush of a slow morning.
             </p>
             <p class="story-signature">
               <span class="signature-line" aria-hidden="true"></span>
@@ -143,12 +190,14 @@
     </main>
 
     <footer class="site-footer">
-      <p class="footer-left">
-        <span class="footer-brand">Hue Story</span>
-        <span class="footer-sep" aria-hidden="true">/</span>
-        <span class="footer-note">Made for the feelings that linger.</span>
-      </p>
-      <p class="footer-right">&copy; 2026</p>
+      <div class="footer-left">
+        <p class="footer-brand">HUE STORY</p>
+        <p class="footer-note">Made for the feelings that linger.</p>
+      </div>
+      <div class="footer-right">
+        <p class="footer-credit">Colour by <span class="footer-credit-accent">Anything API</span></p>
+        <p class="footer-year">&copy; 2026</p>
+      </div>
     </footer>
   </div>
 

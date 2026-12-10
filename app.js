@@ -53,7 +53,7 @@
     document.getElementById('comp-5')
   ].filter(Boolean);
 
-  const DEFAULT_COMPOSITION = ['#EDE6DA', '#DCCFC0', '#C9B9A8', '#B9A999', '#D8CABB'];
+  const DEFAULT_COMPOSITION = ['#E43D12', '#EFB11D', '#FFA2B6', '#D6536D', '#EBE9E1'];
 
   let toastTimer = null;
   let isAnimating = false;
@@ -363,7 +363,7 @@
   function renderPalette(palette) {
     paletteTitle.textContent = palette.title;
     paletteMood.textContent = palette.mood || '';
-    paletteSource.textContent = '"' + truncate(palette.source, 120) + '"';
+    paletteSource.textContent = '"' + palette.source.trim() + '"';
     storyText.textContent = palette.description;
 
     swatchesContainer.innerHTML = palette.colours.map((color, index) => {
@@ -385,8 +385,18 @@
           </div>
           <div class="swatch-info">
             <p class="swatch-name">${safeName}</p>
-            <p class="swatch-hex">${safeHex}</p>
-            <p class="swatch-copied" aria-hidden="true">Copied</p>
+            <div class="swatch-hex-row">
+              <p class="swatch-hex">
+                <span class="swatch-hex-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="9" y="9" width="10" height="10" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M7 15H5V5H15V7" stroke="currentColor" stroke-width="1.8"/>
+                  </svg>
+                </span>
+                <span>${safeHex}</span>
+              </p>
+              <p class="swatch-copied" aria-hidden="true">Copied!</p>
+            </div>
           </div>
         </button>
       `;
@@ -474,9 +484,9 @@
     setResultVisible(false);
     renderStatus({
       type: 'loading',
-      label: 'Translating',
-      title: 'Listening for the colour in your words',
-      message: 'Turning your memory into a palette. This may take a few moments.',
+      label: 'Mixing',
+      title: 'Mixing your feelings...',
+      message: 'We\'re stirring your memory into colour. Hang tight for a moment.',
       showRetry: false
     });
   }
@@ -595,7 +605,7 @@
   function setLoading(isLoading) {
     translateBtn.classList.toggle('is-loading', isLoading);
     translateBtn.disabled = isLoading;
-    btnText.textContent = isLoading ? 'Translating' : 'Translate into colours';
+    btnText.textContent = isLoading ? 'Mixing...' : 'Translate into colours';
   }
 
   async function handleTranslate(forcedInput) {
