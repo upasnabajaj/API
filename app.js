@@ -1,109 +1,33 @@
 /**
  * HUE STORY — Emotion-driven colour palette generator
  * ---------------------------------------------------
- * Local demo version with clearly labelled sample data.
- * The actual Anything API (api.gyanl.com) will be connected in the next step.
+ * Final submission version (Exercise 05 – Build with the Anything API)
+ * Connects to the Anything API by Gyan Lakhwani: https://api.gyanl.com/
+ *
+ * API notes (from inspection during development):
+ * - Endpoint pattern: https://api.gyanl.com/<custom-endpoint>?<params>&fields=...
+ * - Example tested response (memory-palette):
+ *   {
+ *     "palette_name": "Nostalgia Dawn",
+ *     "colours": ["#FFB347","#8B7D6B","#D4A5A5","#9DB4C4","#F5E6D3"],
+ *     "description": "A warm, muted palette..."
+ *   }
+ * - The API can return creative/variable responses for the same input.
+ * - This app requests palette_name, colours, colour_names, description.
+ *   It parses defensively in case the response shape varies.
  */
 
 (() => {
   'use strict';
 
   // --------------------------------------------------
-  // SAMPLE DATA (demo palettes)
-  // Replace this with a call to the Anything API later.
+  // Configuration
   // --------------------------------------------------
-  const SAMPLE_PALETTES = [
-    {
-      id: 'sunday-kitchen',
-      title: 'Sunday Kitchen',
-      mood: 'Nostalgia, warmth, and the comfort of being known',
-      source: "The quiet warmth of my grandmother's kitchen on a Sunday morning, sunlight on the tiled floor...",
-      story: "This palette holds the hush of a slow morning\u2014the kind that smells of butter and tea leaves. Creamy tile and worn wood gather around a gentle, sunlit gold, while a whisper of dried herbs and faded linen remembers hands that have cooked the same meal a hundred times with love.",
-      keywords: ['grandmother', 'kitchen', 'sunday', 'morning', 'warm', 'home', 'family', 'cooking', 'breakfast', 'tea', 'coffee'],
-      colors: [
-        { name: 'Buttered Tile', hex: '#F2E6D0' },
-        { name: 'Sunlit Gold', hex: '#D9B06A' },
-        { name: 'Worn Wood', hex: '#A46A4A' },
-        { name: 'Dried Sage', hex: '#8A9A7B' },
-        { name: 'Linen Shadow', hex: '#6E6259' }
-      ]
-    },
-    {
-      id: 'sea-glass',
-      title: 'After the Rain',
-      mood: 'Relief, clarity, and a quiet beginning',
-      source: "The smell of rain on hot pavement and the feeling that everything could start over.",
-      story: "A storm has just passed and the world feels rinsed clean. Soft vapour and puddle-grey make room for a clear, hopeful blue, while deep petrol and wet stone hold the memory of the downpour. It is the colour of taking a deep breath and beginning again.",
-      keywords: ['rain', 'storm', 'after', 'petrichor', 'fresh', 'start', 'over', 'relief', 'clean', 'pavement', 'water'],
-      colors: [
-        { name: 'Passing Vapour', hex: '#EDF2F2' },
-        { name: 'Puddle Sky', hex: '#A9C7D4' },
-        { name: 'Clear Hour', hex: '#6F97A8' },
-        { name: 'Wet Stone', hex: '#6B6F73' },
-        { name: 'Deep Petrol', hex: '#2F4A52' }
-      ]
-    },
-    {
-      id: 'first-love',
-      title: 'Pressed Petal',
-      mood: 'Tenderness, vulnerability, and the ache of something sweet',
-      source: "A first love that felt like spring \u2014 delicate, thrilling, and a little bit terrifying.",
-      story: "Like a flower kept inside a book, this palette preserves a feeling too tender to touch. Blush and petal pink carry the flutter of new affection, grounded by wine-dark longing and the soft green of a season that changed you forever.",
-      keywords: ['love', 'first', 'romance', 'spring', 'heart', 'tender', 'crush', 'date', 'butterflies', 'kiss', 'pink'],
-      colors: [
-        { name: 'Love Letter', hex: '#F6EFEA' },
-        { name: 'Blush Bloom', hex: '#E8C9C2' },
-        { name: 'Wild Petal', hex: '#D48C8A' },
-        { name: 'Pressed Stem', hex: '#7A8C72' },
-        { name: 'Keepsake Wine', hex: '#6A3E42' }
-      ]
-    },
-    {
-      id: 'night-drive',
-      title: 'Midnight Drive',
-      mood: 'Freedom, solitude, and the electric hush of the night',
-      source: "Driving alone at night with the windows down, city lights blurring past, music up loud.",
-      story: "The road is empty and the night feels infinite. Sodium streetlight and blurred neon cut through deep indigo air, while asphalt and chrome hold the steady hum of motion. This is a palette for the kind of solitude that feels like freedom.",
-      keywords: ['night', 'drive', 'city', 'lights', 'alone', 'music', 'car', 'dark', 'neon', 'midnight', 'road'],
-      colors: [
-        { name: 'Streetlight', hex: '#F2D9A6' },
-        { name: 'Blurred Neon', hex: '#D16A7A' },
-        { name: 'Indigo Air', hex: '#3E4C6D' },
-        { name: 'Asphalt', hex: '#2C2C2E' },
-        { name: 'Chrome Glow', hex: '#9AA3A8' }
-      ]
-    },
-    {
-      id: 'summer-shore',
-      title: 'Salt & Light',
-      mood: 'Ease, brightness, and the luxury of doing nothing',
-      source: "A slow summer afternoon by the sea, salt on my skin and nowhere to be.",
-      story: "This palette tastes like salt and sun. Bleached sand and seafoam drift into a generous, open blue, anchored by sun-baked terracotta and a stripe of deep coastal water. It remembers the afternoon you let time forget you.",
-      keywords: ['summer', 'beach', 'sea', 'ocean', 'vacation', 'sun', 'salt', 'sand', 'holiday', 'coast', 'swim'],
-      colors: [
-        { name: 'Bleached Sand', hex: '#F3E9D7' },
-        { name: 'Seafoam', hex: '#CFE3D8' },
-        { name: 'Open Water', hex: '#7FAEB8' },
-        { name: 'Sunbaked Clay', hex: '#D8A07A' },
-        { name: 'Deep Coast', hex: '#2F5F6B' }
-      ]
-    },
-    {
-      id: 'forest-hush',
-      title: 'Moss & Silence',
-      mood: 'Grounded, still, and quietly alive',
-      source: "Walking through a forest after it rained, everything green and smelling of earth.",
-      story: "The forest keeps its own kind of time. Misty lichen and fern-light greens breathe against the dark, steady browns of bark and soil. This palette is an invitation to slow down, listen closely, and feel held by something older than worry.",
-      keywords: ['forest', 'green', 'nature', 'trees', 'walk', 'hike', 'earth', 'moss', 'woods', 'calm', 'quiet', 'mountain'],
-      colors: [
-        { name: 'Morning Mist', hex: '#E8ECE6' },
-        { name: 'Lichen', hex: '#B7C4A8' },
-        { name: 'Fern Shade', hex: '#6E8A64' },
-        { name: 'Bark', hex: '#6A4F3C' },
-        { name: 'Forest Floor', hex: '#3B3A2F' }
-      ]
-    }
-  ];
+  const API_BASE = 'https://api.gyanl.com';
+  const API_ENDPOINT = 'memory-palette'; // custom endpoint (Anything API)
+  const API_FIELDS = 'palette_name,colours,description';
+  const API_PARAM_NAME = 'feeling';
+  const REQUEST_TIMEOUT_MS = 15000;
 
   // --------------------------------------------------
   // DOM
@@ -111,6 +35,7 @@
   const memoryInput = document.getElementById('memory-input');
   const charCurrent = document.getElementById('char-current');
   const translateBtn = document.getElementById('translate-btn');
+  const btnText = translateBtn.querySelector('.btn-text');
   const resultSection = document.getElementById('result');
   const paletteTitle = document.getElementById('palette-title');
   const paletteMood = document.getElementById('palette-mood');
@@ -119,22 +44,25 @@
   const storyText = document.getElementById('story-text');
   const toast = document.getElementById('copy-toast');
   const toastMessage = document.getElementById('toast-message');
+  const statusArea = document.getElementById('status-area');
+  const compSwatches = [
+    document.getElementById('comp-1'),
+    document.getElementById('comp-2'),
+    document.getElementById('comp-3'),
+    document.getElementById('comp-4'),
+    document.getElementById('comp-5')
+  ].filter(Boolean);
 
-  let currentPaletteId = SAMPLE_PALETTES[0].id;
+  const DEFAULT_COMPOSITION = ['#EDE6DA', '#DCCFC0', '#C9B9A8', '#B9A999', '#D8CABB'];
+
   let toastTimer = null;
   let isAnimating = false;
+  let activeController = null;
+  let lastRequest = null; // { input }
 
   // --------------------------------------------------
   // Utilities
   // --------------------------------------------------
-  function normalizeText(str) {
-    return (str || '')
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
   function truncate(str, max) {
     const s = (str || '').trim();
     if (s.length <= max) return s;
@@ -150,15 +78,26 @@
       .replace(/'/g, '&#39;');
   }
 
+  function normalizeHex(value) {
+    if (typeof value !== 'string') return null;
+    let v = value.trim();
+    if (!v) return null;
+    if (v[0] !== '#') v = '#' + v;
+    // expand #abc -> #aabbcc
+    if (/^#[0-9a-fA-F]{3}$/.test(v)) {
+      v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    }
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+      return v.toUpperCase();
+    }
+    return null;
+  }
+
   function getLuminance(hex) {
     const clean = hex.replace('#', '');
-    const full = clean.length === 3
-      ? clean.split('').map(c => c + c).join('')
-      : clean;
-    const r = parseInt(full.slice(0, 2), 16) / 255;
-    const g = parseInt(full.slice(2, 4), 16) / 255;
-    const b = parseInt(full.slice(4, 6), 16) / 255;
-    // relative luminance approximation
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }
 
@@ -166,73 +105,272 @@
     return getLuminance(hex) > 0.68;
   }
 
-  // --------------------------------------------------
-  // Palette selection (simple keyword matching for demo)
-  // --------------------------------------------------
-  function pickPalette(input) {
-    const text = normalizeText(input);
+  function toTitleCase(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/[_-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/\b\w/g, c => c.toUpperCase());
+  }
 
-    if (!text) {
-      // pick a random sample different from current
-      const choices = SAMPLE_PALETTES.filter(p => p.id !== currentPaletteId);
-      return choices[Math.floor(Math.random() * choices.length)];
+  function hexToHsl(hex) {
+    const clean = hex.replace('#', '');
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    let h = 0;
+    let s = 0;
+    const l = (max + min) / 2;
+    const d = max - min;
+    if (d !== 0) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      switch (max) {
+        case r: h = ((g - b) / d) % 6; break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+      }
+      h = Math.round(h * 60);
+      if (h < 0) h += 360;
     }
+    return { h, s: Math.round(s * 100), l: Math.round(l * 100) };
+  }
 
-    let best = null;
-    let bestScore = 0;
+  // Fallback poetic name generator (used only when the API doesn't provide colour names).
+  // This is a local, deterministic UI fallback – the colours themselves still come from the API.
+  function fallbackColourName(hex, index) {
+    const { h, s, l } = hexToHsl(hex);
+    let hueName = 'Stone';
+    if (s < 10) {
+      hueName = l > 80 ? 'Cloud' : (l < 25 ? 'Ink' : 'Ash');
+    } else if (h < 15) hueName = 'Ember';
+    else if (h < 35) hueName = 'Clay';
+    else if (h < 55) hueName = 'Honey';
+    else if (h < 90) hueName = 'Moss';
+    else if (h < 150) hueName = 'Fern';
+    else if (h < 200) hueName = 'Tide';
+    else if (h < 250) hueName = 'Dusk';
+    else if (h < 290) hueName = 'Plum';
+    else if (h < 330) hueName = 'Rose';
+    else hueName = 'Ember';
 
-    SAMPLE_PALETTES.forEach(palette => {
-      let score = 0;
-      palette.keywords.forEach(keyword => {
-        if (text.includes(keyword)) {
-          // longer keyword matches get a bit more weight
-          score += 1 + Math.min(keyword.length / 10, 0.6);
+    let qualifier = 'Quiet';
+    if (l > 85) qualifier = 'Pale';
+    else if (l > 65) qualifier = 'Soft';
+    else if (l > 40) qualifier = 'Warm';
+    else if (l > 20) qualifier = 'Deep';
+    else qualifier = 'Night';
+
+    // avoid repetitive "Pale Cloud" style when very neutral
+    if (s < 10 && l > 90) return 'Soft Light';
+    if (s < 10 && l < 12) return 'Deep Shadow';
+
+    // small variety by index so names don't collide too much
+    const alternates = {
+      'Pale Ember': 'Blush Glow',
+      'Soft Ember': 'Faded Coral',
+      'Warm Honey': 'Golden Hour',
+      'Deep Dusk': 'Midnight Blue',
+      'Soft Tide': 'Sea Glass',
+      'Warm Clay': 'Baked Earth'
+    };
+    const name = qualifier + ' ' + hueName;
+    return alternates[name] || name;
+  }
+
+  // --------------------------------------------------
+  // API response parsing (defensive)
+  // --------------------------------------------------
+  function extractArray(payload, keys) {
+    for (const key of keys) {
+      const v = payload[key];
+      if (Array.isArray(v)) return v;
+    }
+    // sometimes nested
+    for (const key of ['palette', 'data', 'result']) {
+      const nested = payload[key];
+      if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+        for (const k of keys) {
+          if (Array.isArray(nested[k])) return nested[k];
         }
-      });
-      if (score > bestScore) {
-        bestScore = score;
-        best = palette;
+      }
+    }
+    return null;
+  }
+
+  function extractString(payload, keys) {
+    for (const key of keys) {
+      const v = payload[key];
+      if (typeof v === 'string' && v.trim()) return v.trim();
+    }
+    for (const key of ['palette', 'data', 'result']) {
+      const nested = payload[key];
+      if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+        for (const k of keys) {
+          const v = nested[k];
+          if (typeof v === 'string' && v.trim()) return v.trim();
+        }
+      }
+    }
+    return null;
+  }
+
+  function parseColours(rawColours) {
+    if (!Array.isArray(rawColours)) return [];
+    const colours = [];
+
+    rawColours.forEach((item, index) => {
+      if (typeof item === 'string') {
+        // could be "#AABBCC" or "AABBCC" or "Name - #AABBCC"
+        const hexMatch = item.match(/#?[0-9a-fA-F]{6}\b|#?[0-9a-fA-F]{3}\b/);
+        const hex = normalizeHex(hexMatch ? hexMatch[0] : item);
+        if (hex) {
+          // see if the string also contains a name
+          let name = item.replace(hexMatch ? hexMatch[0] : '', '').replace(/[-–:|]/g, ' ').trim();
+          name = name.replace(/^#/, '').trim();
+          colours.push({ hex, name: name || null, index });
+        }
+        return;
+      }
+
+      if (item && typeof item === 'object') {
+        const hex = normalizeHex(item.hex || item.color || item.colour || item.value || item.code || '');
+        if (hex) {
+          const name = (item.name || item.label || item.title || item.colour_name || item.color_name || '').toString().trim() || null;
+          colours.push({ hex, name, index });
+        }
       }
     });
 
-    // If nothing matches, fall back to a gentle rotation
-    if (!best) {
-      const currentIndex = SAMPLE_PALETTES.findIndex(p => p.id === currentPaletteId);
-      const nextIndex = (currentIndex + 1) % SAMPLE_PALETTES.length;
-      return SAMPLE_PALETTES[nextIndex];
+    return colours;
+  }
+
+  function normalizePaletteResponse(payload, sourceInput) {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      throw new Error('INVALID_RESPONSE');
     }
 
-    // Avoid returning the exact same palette if possible
-    if (best.id === currentPaletteId && SAMPLE_PALETTES.length > 1) {
-      const alt = SAMPLE_PALETTES.find(p => p.id !== currentPaletteId);
-      // only switch if we had a weak match
-      if (bestScore < 1.5 && alt) return alt;
+    // The Anything API may return the fields at top level (as observed in testing).
+    const rawColours = extractArray(payload, ['colours', 'colors', 'palette', 'swatches']);
+    const colours = parseColours(rawColours || []);
+
+    if (colours.length < 3) {
+      throw new Error('INVALID_COLOURS');
     }
 
-    return best;
+    // limit to 5 for the layout
+    const finalColours = colours.slice(0, 5);
+
+    // names may be provided separately
+    const rawNames = extractArray(payload, ['colour_names', 'color_names', 'names']);
+    const names = Array.isArray(rawNames) ? rawNames : [];
+
+    const palette = {
+      title: toTitleCase(extractString(payload, ['palette_name', 'name', 'title']) || 'Untitled Palette'),
+      description: extractString(payload, ['description', 'story', 'meaning', 'summary']) || 'A palette shaped from the feeling you shared.',
+      mood: extractString(payload, ['mood', 'feeling', 'tone', 'vibe']) || '',
+      source: sourceInput,
+      colours: finalColours.map((c, i) => {
+        const providedName = (c.name || (typeof names[i] === 'string' ? names[i].trim() : '') || '').trim();
+        return {
+          hex: c.hex,
+          name: providedName || fallbackColourName(c.hex, i)
+        };
+      }),
+      raw: payload
+    };
+
+    // Derive a mood line if the API didn't give one explicitly
+    if (!palette.mood) {
+      palette.mood = deriveMoodLine(palette.description);
+    }
+
+    return palette;
+  }
+
+  function deriveMoodLine(description) {
+    const d = (description || '').trim();
+    if (!d) return 'A feeling, translated into colour.';
+    // Use the first sentence/phrase as a compact mood line
+    const match = d.match(/^[^.!?]+[.!?]?/);
+    const first = match ? match[0].trim() : d;
+    if (first.length <= 90) return first;
+    return truncate(first, 90);
+  }
+
+  // --------------------------------------------------
+  // API call
+  // --------------------------------------------------
+  function buildApiUrl(input) {
+    const url = new URL(API_BASE + '/' + encodeURIComponent(API_ENDPOINT));
+    url.searchParams.set(API_PARAM_NAME, input);
+    url.searchParams.set('fields', API_FIELDS);
+    return url.toString();
+  }
+
+  async function fetchPalette(input, signal) {
+    const url = buildApiUrl(input);
+
+    let response;
+    try {
+      response = await fetch(url, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+        signal: signal
+      });
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        throw err;
+      }
+      // Network error / offline / CORS / DNS
+      const networkError = new Error('NETWORK_ERROR');
+      networkError.cause = err;
+      throw networkError;
+    }
+
+    if (!response.ok) {
+      const httpError = new Error('HTTP_ERROR');
+      httpError.status = response.status;
+      throw httpError;
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      // Try to parse anyway; if it fails, treat as invalid
+      try {
+        const text = await response.text();
+        return JSON.parse(text);
+      } catch (e) {
+        const err = new Error('INVALID_JSON');
+        throw err;
+      }
+    }
+
+    try {
+      return await response.json();
+    } catch (e) {
+      const err = new Error('INVALID_JSON');
+      err.cause = e;
+      throw err;
+    }
   }
 
   // --------------------------------------------------
   // Rendering
   // --------------------------------------------------
-  function renderPalette(palette, sourceText) {
-    currentPaletteId = palette.id;
-
+  function renderPalette(palette) {
     paletteTitle.textContent = palette.title;
-    paletteMood.textContent = palette.mood;
+    paletteMood.textContent = palette.mood || '';
+    paletteSource.textContent = '"' + truncate(palette.source, 120) + '"';
+    storyText.textContent = palette.description;
 
-    const source = sourceText && sourceText.trim()
-      ? sourceText.trim()
-      : palette.source;
-    paletteSource.textContent = '"' + truncate(source, 110) + '"';
-
-    storyText.textContent = palette.story;
-
-    swatchesContainer.innerHTML = palette.colors.map((color, index) => {
+    swatchesContainer.innerHTML = palette.colours.map((color, index) => {
       const light = isLight(color.hex);
       const hintClass = light ? 'swatch-copy-hint is-dark' : 'swatch-copy-hint';
       const safeName = escapeHTML(color.name);
-      const safeHex = escapeHTML(color.hex.toUpperCase());
+      const safeHex = escapeHTML(color.hex);
       return `
         <button 
           type="button" 
@@ -255,39 +393,148 @@
     }).join('');
   }
 
-  function showPalette(palette, sourceText) {
-    if (isAnimating) return;
-    isAnimating = true;
+  function updateComposition(colours) {
+    const source = (colours && colours.length ? colours.map(c => c.hex) : DEFAULT_COMPOSITION).slice(0, 5);
+    // pad if fewer than 5
+    while (source.length < 5) {
+      source.push(DEFAULT_COMPOSITION[source.length] || '#D9D2C8');
+    }
+    compSwatches.forEach((el, i) => {
+      const hex = source[i] || DEFAULT_COMPOSITION[i];
+      el.style.backgroundColor = hex;
+    });
+  }
 
-    // animate out
+  function showPalette(palette) {
+    if (isAnimating) {
+      // if mid-animation, just render immediately
+      renderPalette(palette);
+      updateComposition(palette.colours);
+      resultSection.classList.remove('is-swapping');
+      isAnimating = false;
+      return;
+    }
+    isAnimating = true;
     resultSection.classList.add('is-swapping');
 
-    // after the fade out, swap content and fade in
     setTimeout(() => {
-      renderPalette(palette, sourceText);
-      // force reflow not needed; next frame will pick up the transition
+      renderPalette(palette);
+      updateComposition(palette.colours);
       requestAnimationFrame(() => {
         resultSection.classList.remove('is-swapping');
         isAnimating = false;
       });
-    }, 260);
+    }, 240);
+  }
+
+  function setResultVisible(visible) {
+    resultSection.classList.toggle('is-hidden', !visible);
+  }
+
+  // --------------------------------------------------
+  // Status / errors / loading
+  // --------------------------------------------------
+  function clearStatus() {
+    statusArea.innerHTML = '';
+    statusArea.className = 'status-area';
+  }
+
+  function renderStatus({ type, label, title, message, showRetry, retryLabel }) {
+    statusArea.className = 'status-area status-area--' + type;
+    const retryHtml = showRetry
+      ? `<div class="status-actions">
+           <button type="button" class="btn-secondary" id="retry-btn">
+             <span>${escapeHTML(retryLabel || 'Try again')}</span>
+           </button>
+         </div>`
+      : '';
+
+    statusArea.innerHTML = `
+      <div class="status-inner" role="${type === 'error' ? 'alert' : 'status'}" aria-live="polite">
+        <p class="status-label">${escapeHTML(label || '')}</p>
+        <h3 class="status-title">${escapeHTML(title || '')}</h3>
+        <p class="status-message">${escapeHTML(message || '')}</p>
+        ${retryHtml}
+      </div>
+    `;
+
+    const retryBtn = document.getElementById('retry-btn');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        if (lastRequest && lastRequest.input) {
+          handleTranslate(lastRequest.input);
+        } else {
+          memoryInput.focus();
+        }
+      });
+    }
+  }
+
+  function showLoading(input) {
+    setResultVisible(false);
+    renderStatus({
+      type: 'loading',
+      label: 'Translating',
+      title: 'Listening for the colour in your words',
+      message: 'Turning your memory into a palette. This may take a few moments.',
+      showRetry: false
+    });
+  }
+
+  function showEmptyState() {
+    setResultVisible(false);
+    renderStatus({
+      type: 'empty',
+      label: 'A small nudge',
+      title: 'Every palette begins with a feeling',
+      message: 'Describe a memory, a place, a person, or a moment in the field above. A sentence or two is all it needs.',
+      showRetry: false
+    });
+    memoryInput.focus();
+  }
+
+  function showErrorState(kind, detail) {
+    setResultVisible(false);
+
+    let title = 'Something went wrong';
+    let message = 'We could not create a palette right now. Please try again.';
+
+    if (kind === 'network') {
+      title = 'Could not reach the colour studio';
+      message = 'The Anything API could not be reached. Check your connection, or try again in a moment. If you are offline, reconnect and retry.';
+    } else if (kind === 'timeout') {
+      title = 'This is taking longer than expected';
+      message = 'The request took too long to respond. The network may be slow. Please try again.';
+    } else if (kind === 'invalid') {
+      title = 'The response was not what we expected';
+      message = 'The API returned something we could not read as a palette. You can try again, or rephrase your memory.';
+    } else if (kind === 'http') {
+      title = 'The palette could not be created';
+      message = 'The API responded with an error' + (detail ? ' (' + detail + ')' : '') + '. Please try again in a moment.';
+    }
+
+    renderStatus({
+      type: 'error',
+      label: 'Something went awry',
+      title,
+      message,
+      showRetry: true,
+      retryLabel: 'Try again'
+    });
   }
 
   // --------------------------------------------------
   // Copy to clipboard
   // --------------------------------------------------
   async function copyToClipboard(text) {
-    // Try modern API first
     if (navigator.clipboard && navigator.clipboard.writeText) {
       try {
         await navigator.clipboard.writeText(text);
         return true;
       } catch (e) {
-        // fall through to legacy method
+        // fall through to legacy
       }
     }
-
-    // Legacy fallback
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
@@ -298,11 +545,7 @@
     ta.select();
     ta.setSelectionRange(0, text.length);
     let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch (e) {
-      ok = false;
-    }
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
     document.body.removeChild(ta);
     return ok;
   }
@@ -318,15 +561,17 @@
 
   function handleSwatchClick(swatchEl) {
     const hex = swatchEl.getAttribute('data-hex');
-    const name = swatchEl.getAttribute('data-name');
     if (!hex) return;
-
+    const hint = swatchEl.querySelector('.swatch-copy-hint');
     copyToClipboard(hex).then(success => {
       if (success) {
         showToast(hex + ' copied to clipboard');
-        // inline feedback on the swatch
         swatchEl.classList.add('copied');
-        setTimeout(() => swatchEl.classList.remove('copied'), 1200);
+        if (hint) hint.textContent = 'Copied!';
+        setTimeout(() => {
+          swatchEl.classList.remove('copied');
+          if (hint) hint.textContent = 'Copy hex';
+        }, 1200);
       } else {
         showToast('Could not copy. Please copy manually.');
       }
@@ -347,36 +592,84 @@
     }
   }
 
-  function handleTranslate() {
-    const input = memoryInput.value.trim();
+  function setLoading(isLoading) {
+    translateBtn.classList.toggle('is-loading', isLoading);
+    translateBtn.disabled = isLoading;
+    btnText.textContent = isLoading ? 'Translating' : 'Translate into colours';
+  }
 
-    // subtle loading state (simulates the future API call)
-    translateBtn.classList.add('is-loading');
-    translateBtn.disabled = true;
-    const btnText = translateBtn.querySelector('.btn-text');
-    const originalText = btnText.textContent;
-    btnText.textContent = 'Translating';
+  async function handleTranslate(forcedInput) {
+    const input = (typeof forcedInput === 'string' ? forcedInput : memoryInput.value).trim();
 
-    // pick a palette using the sample "logic"
-    const palette = pickPalette(input);
+    if (!input) {
+      showEmptyState();
+      return;
+    }
 
-    // Simulate a small, pleasant delay (will be replaced by real API latency)
-    const delay = 650 + Math.random() * 450;
+    // Abort any in-flight request (we keep requests limited by not firing parallel ones)
+    if (activeController) {
+      activeController.abort();
+    }
+    const controller = new AbortController();
+    activeController = controller;
+    lastRequest = { input };
 
-    setTimeout(() => {
-      showPalette(palette, input);
+    setLoading(true);
+    showLoading(input);
 
-      // restore button
-      translateBtn.classList.remove('is-loading');
-      translateBtn.disabled = false;
-      btnText.textContent = originalText;
+    // Timeout handling
+    const timeoutId = setTimeout(() => {
+      controller.abort(new DOMException('Timeout', 'TimeoutError'));
+    }, REQUEST_TIMEOUT_MS);
+
+    try {
+      const payload = await fetchPalette(input, controller.signal);
+      clearTimeout(timeoutId);
+
+      // If this request was superseded, ignore
+      if (activeController !== controller) return;
+
+      const palette = normalizePaletteResponse(payload, input);
+      clearStatus();
+      setResultVisible(true);
+      showPalette(palette);
 
       // On small screens, bring the result into view
       if (window.innerWidth < 800) {
         const top = resultSection.getBoundingClientRect().top + window.scrollY - 24;
         window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
       }
-    }, delay);
+    } catch (err) {
+      clearTimeout(timeoutId);
+      if (activeController !== controller) return;
+
+      if (err && err.name === 'AbortError') {
+        // Distinguish our timeout from a manual abort (manual abort happens when a new request starts)
+        // If it was a timeout, we set a specific reason
+        if (err.message === 'Timeout' || err instanceof DOMException && lastRequest && lastRequest.input === input) {
+          // Could be timeout or superseded; check if we are still the active one
+          showErrorState('timeout');
+        } else {
+          // superseded by a newer request; do nothing
+          return;
+        }
+      } else if (err && err.message === 'NETWORK_ERROR') {
+        showErrorState('network');
+      } else if (err && err.message === 'HTTP_ERROR') {
+        showErrorState('http', err.status);
+      } else if (err && (err.message === 'INVALID_JSON' || err.message === 'INVALID_RESPONSE' || err.message === 'INVALID_COLOURS')) {
+        console.warn('[Hue Story] Invalid API response:', err, err.cause || '');
+        showErrorState('invalid');
+      } else {
+        console.warn('[Hue Story] Unexpected error:', err);
+        showErrorState('network');
+      }
+    } finally {
+      if (activeController === controller) {
+        activeController = null;
+        setLoading(false);
+      }
+    }
   }
 
   function handleInputKeydown(e) {
@@ -391,15 +684,23 @@
   // Init
   // --------------------------------------------------
   function init() {
-    // Render the default sample palette
-    renderPalette(SAMPLE_PALETTES[0], '');
+    // Initial state: show a quiet prompt (no fake/sample palette)
+    setResultVisible(false);
+    updateComposition(DEFAULT_COMPOSITION);
+    renderStatus({
+      type: 'idle',
+      label: 'Begin',
+      title: 'Your story is waiting for its colours',
+      message: 'Write a memory or feeling above, then press "Translate into colours" to generate a palette from it.',
+      showRetry: false
+    });
 
     // Character counter
     memoryInput.addEventListener('input', updateCharCount);
     updateCharCount();
 
     // Submit handlers
-    translateBtn.addEventListener('click', handleTranslate);
+    translateBtn.addEventListener('click', () => handleTranslate());
     memoryInput.addEventListener('keydown', handleInputKeydown);
 
     // Delegated click handler for swatches
@@ -407,9 +708,6 @@
       const swatch = e.target.closest('.swatch');
       if (swatch) handleSwatchClick(swatch);
     });
-
-    // Allow Enter key on a focused swatch (button already handles this,
-    // but we also support copy feedback consistently)
   }
 
   if (document.readyState === 'loading') {
